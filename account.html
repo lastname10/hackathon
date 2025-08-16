@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EV Account Details</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #d7e1ec, #f0f4f8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+      width: 350px;
+      text-align: center;
+      animation: fadeIn 0.5s ease-in-out;
+    }
+    h2 {
+      margin-bottom: 20px;
+      color: #333;
+    }
+    p {
+      font-size: 16px;
+      margin: 8px 0;
+      color: #555;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px 15px;
+      background: #ff4d4d;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    button:hover {
+      background: #cc0000;
+    }
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #777;
+    }
+    .empty-icon {
+      font-size: 60px;
+      margin-bottom: 15px;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container" id="accountContainer">
+    <!-- Content will be filled by JS -->
+  </div>
+
+  <script>
+    const container = document.getElementById("accountContainer");
+    const email = localStorage.getItem("email");
+    const evRange = localStorage.getItem("evRange");
+    const kwh = localStorage.getItem("kwh");
+
+    if (email && evRange && kwh) {
+      container.innerHTML = `
+        <h2>Your EV Account</h2>
+        <p><strong>Email:</strong> ${email}</p>
+        <p><strong>EV Range:</strong> ${evRange} km</p>
+        <p><strong>Battery Capacity:</strong> ${kwh} kWh</p>
+        <button onclick="clearAccount()">Clear Account</button>
+      `;
+    } else {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">🚗</div>
+          <h2>No Account Found</h2>
+          <p>Looks like you haven’t set up your EV account yet.</p>
+        </div>
+      `;
+    }
+
+    function clearAccount() {
+      localStorage.clear();
+      alert("Account data cleared!");
+      window.location.href = "ev charging.html";
+    }
+  </script>
+
+</body>
+</html>

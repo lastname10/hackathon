@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EV Account</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      width: 320px;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+    label {
+      font-weight: bold;
+      margin-top: 10px;
+      display: block;
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .saved-data {
+      margin-top: 15px;
+      padding: 10px;
+      background: #f0f0f0;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>EV Account</h2>
+    <form id="accountForm">
+      <label>Email:</label>
+      <input type="email" name="email" required>
+
+      <label>EV Range (km):</label>
+      <input type="number" name="evRange" required>
+
+      <label>Battery Capacity (kWh):</label>
+      <input type="number" step="0.1" name="kwh" required>
+
+      <button type="submit">Save to Cache</button>
+    </form>
+
+    <div class="saved-data" id="savedData" style="display:none;">
+      <strong>Saved Data:</strong>
+      <p id="savedEmail"></p>
+      <p id="savedRange"></p>
+      <p id="savedKwh"></p>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("accountForm");
+    const savedDataBox = document.getElementById("savedData");
+    const savedEmail = document.getElementById("savedEmail");
+    const savedRange = document.getElementById("savedRange");
+    const savedKwh = document.getElementById("savedKwh");
+
+    // Load from localStorage when page loads
+    window.onload = () => {
+      const email = localStorage.getItem("email");
+      const evRange = localStorage.getItem("evRange");
+      const kwh = localStorage.getItem("kwh");
+
+      if (email && evRange && kwh) {
+        savedDataBox.style.display = "block";
+        savedEmail.textContent = "Email: " + email;
+        savedRange.textContent = "EV Range: " + evRange + " km";
+        savedKwh.textContent = "Battery Capacity: " + kwh + " kWh";
+      }
+    };
+
+    // Save to localStorage when form is submitted
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = form.email.value;
+      const evRange = form.evRange.value;
+      const kwh = form.kwh.value;
+
+      localStorage.setItem("email", email);
+      localStorage.setItem("evRange", evRange);
+      localStorage.setItem("kwh", kwh);
+
+      savedDataBox.style.display = "block";
+      savedEmail.textContent = "Email: " + email;
+      savedRange.textContent = "EV Range: " + evRange + " km";
+      savedKwh.textContent = "Battery Capacity: " + kwh + " kWh";
+
+      alert("Data saved in browser cache!");
+       // Redirect to ev_charging.html
+      window.location.href = "ev charging.html";
+    });
+  </script>
+
+</body>
+</html>
+

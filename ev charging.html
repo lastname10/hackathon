@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Typing Speed Tester</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<style>
+    /* 
+    ===============================
+    GLOBAL STYLES
+    ===============================
+    */
+    body {
+        background-color: #121212; /* Dark background for modern look */
+        color: white;/* Light text color for readability */
+        font-family: Arial, sans-serif; /* Simple and clean font */
+        margin: 0;
+        padding: 0;
+    }
+/* ===== Menubar ===== */
+    .menubar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(0,0,0,0));
+        padding: 0 16px;
+        height: 40px;
+        border-bottom: 1px solid #1f1f1f;
+        backdrop-filter: blur(6px);
+    }
+
+
+    .menu-items {
+        display: flex;
+        gap: 20px;
+        font-size: 0.9rem;
+        align-items: center;
+        right:50px;
+        color:#c7c6c5;
+    }
+
+    .menu-items span {
+        cursor: pointer;
+        color:#a6a49c;
+        transition: color 0.2s;
+    }
+
+    .menu-items span:hover {
+        color: #fff;
+    }
+    .container {
+        max-width: 800px; /* Limit max width for better readability */
+        margin: auto; /* Center horizontally */
+        padding: 20px;
+    }
+
+    /* 
+    ===============================
+    HEADER
+    ===============================
+    */
+    header {
+        display: flex;
+        justify-content: space-between; /* Keep title & optional menu apart */
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    header h1 {
+        font-size: 2.5rem; /* Large main title */
+    }
+.circle-buttons {
+  display: flex;
+  gap: 10px; /* space between buttons */
+  flex-wrap: wrap; /* wrap to new line if needed */
+}
+
+.circle {
+  background-color: #48231d; /* dark background */
+  border: none;
+  width: 100px;  /* equal width */
+  height: 100px; /* equal height = perfect circle */
+  border-radius: 50%; /* makes it round */
+  color: #a6a49c; /* white text */
+  font-size: 1.6rem;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex; /* center text horizontally and vertically */
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease;
+}
+
+.circle:hover {
+  filter: brightness(1.15); /* 15% brighter */
+}
+
+    /* 
+    ===============================
+    MODE SELECTION BUTTONS
+    ===============================
+    */
+    .buttons {
+        display: flex;
+        gap: 10px; /* Space between buttons */
+        margin: 20px 0;
+        flex-wrap: wrap; /* Wrap on smaller screens */
+        color: #fef9f5;
+    }
+
+    .buttons button {
+        background-color: #1f1f1f;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 20px; /* Pill-shaped */
+        color: #fef9f5;
+        cursor: pointer;
+        transition: background 0.2s ease;
+    }
+
+    .buttons button:hover {
+        background-color: #333; /* Slightly lighter on hover */
+    }
+
+    /* 
+    ===============================
+    STATS BOXES
+    ===============================
+    */
+    .stats {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: 1f1f1f;
+        padding: 15px;
+        border-radius: 10px;
+        margin-top: 20px;
+        flex-wrap: wrap; /* Wrap on small screens */
+    }
+
+    .stat-box {
+        background:black;
+        padding: 20px;
+        border-radius: 15px;
+        text-align: center;
+        flex: 1; /* Equal width for all boxes */
+        margin: 5px;
+    }
+    .stat-box h2 {
+        font-size: 2rem;
+     margin-bottom: 5px;
+     color: #346e58;
+    }
+    .precision{
+        background-color: rgb(13, 8, 8);
+
+
+    }
+    .precision {
+  background-color: rgb(13, 8, 8);
+  color: #a6a49c;
+  border-radius: 12px;       /* Rounded corners */
+  padding: 12px 16px;        /* Inner padding for breathing room */
+  margin-left: 20px;         /* Space from left (buttons) */
+  margin-top: 10px;          /* Space above */
+}
+.precision h2 {
+  color: white !important; /* Forces white text */
+  margin: 0 0 5px 0;
+}
+
+.precision p {
+  margin: 0;
+  color:white;
+}
+.map-section {
+      background: black;
+      border-radius: 12px;
+      padding: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+      width: 500px; /* Adjust width */
+      margin: auto; /* Center it */
+    }
+
+    /* Map only takes part of the section */
+    #map {
+      height: 300px; /* Fixed height for map */
+      width: 100%;
+      border-radius: 8px;
+    }
+</style>
+</head>
+<body>
+<!-- ===== Menubar ===== -->
+<div class="menubar">
+    <div class="traffic">
+        <div class="dot red"></div>
+        <div class="dot yellow"></div>
+        <div class="dot green"></div>
+    </div>
+    <div class="menu-items">
+        <span>Home</span>
+        <span>Account</span>
+        <span>Settings</span>
+    </div>
+</div>
+<div class="container">
+    <!-- 
+    ===============================
+    HEADER SECTION
+    ===============================
+    --> 
+    <header>
+        <h1>EV charging</h1>
+    </header>
+
+    <!-- 
+    ===============================
+    MODE SELECTION BUTTONS
+    ===============================
+    -->
+    <div class="buttons">
+        <button>Battery</button>
+        <button>KWH</button>
+        <button>A</button>
+        <button>Personalizada</button>
+    </div>
+<div class="circle-buttons">
+    
+  <button class="circle" >G</button>
+  <button class="circle">AS</button>
+  <button class="circle">S</button>
+  <button class="circle">58</button>
+  <div class="precision">
+            <h2 class="precision">Precisión: 96%</h2>
+            <p>Tiempo transcurrido: 96%</p>
+        </div>
+</div>
+        <!-- Precision and time -->
+
+    <!-- 
+    ===============================
+    STAT BOXES (PPM VALUES)
+    ===============================
+    -->
+    <div class="stats">
+        <div class="stat-box">
+            <h2>G</h2>
+            <p>PPM</p>
+        </div>
+        <div class="stat-box">
+            <h2>AS</h2>
+            <p>PPM</p>
+        </div>
+        <div class="stat-box">
+            <h2>58</h2>
+            <p>PPM</p>
+        </div>
+    </div>
+</div>
+<h2 id="myText">Hello, EV World!</h2>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<div class="map-section" style="height: 400px; margin-top: 10px;">
+  <div id="map" style="height: 100%;"></div>
+</div>
+
+<label>
+  Total Battery Capacity (kWh):
+  <input type="number" id="batteryCapacity" value="60" min="1" step="0.1">
+</label>
+<br>
+
+<label>
+  Full Range at 100% Charge (km):
+  <input type="number" id="fullRange" value="400" min="1">
+</label>
+<br>
+
+<label>
+  Current Battery Level (%):
+  <input type="number" id="batteryLeft" value="50" min="0" max="100">
+</label>
+<br>
+
+<button onclick="calculateAndFetch()">Find Stations</button>
+
+<script>
+    function getLocation(radiusKm) {
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      position => success(position, radiusKm),
+      error
+    );
+  } else {
+    alert("Geolocation is not supported by this browser.");
+  }
+}
+
+function calculateRadius(totalCapacityKWh, fullRangeKm, batteryLeftPercent) {
+  const consumptionPerKm = totalCapacityKWh / fullRangeKm;
+  const energyLeft = totalCapacityKWh * (batteryLeftPercent / 100);
+  const remainingRangeKm = energyLeft / consumptionPerKm;
+  const safetyFactor = 0.8;
+  return (remainingRangeKm * safetyFactor).toFixed(2);
+}
+
+function calculateAndFetch() {
+  const totalCapacity = parseFloat(document.getElementById("batteryCapacity").value);
+  const fullRange = parseFloat(document.getElementById("fullRange").value);
+  const batteryLeft = parseFloat(document.getElementById("batteryLeft").value);
+
+  if (totalCapacity > 0 && fullRange > 0 && batteryLeft >= 0) {
+    const radiusKm = parseFloat(calculateRadius(totalCapacity, fullRange, batteryLeft));
+    getLocation(radiusKm);
+  } else {
+    alert("Please fill in valid EV details");
+  }
+}
+const apiKey = "e28faa7c-7e2d-40e7-9e89-0f9654d7b5eb";
+let latitude, longitude;
+let map;
+let markers = L.layerGroup();       // for normal stations
+let pinnedMarkers = L.layerGroup(); // for persistent pins
+let radiusCircle = null;
+let stationDistanceMap = new Map();
+
+function success(position, radiusKm) {
+  latitude = position.coords.latitude;
+  longitude = position.coords.longitude;
+
+  if (!map) {
+    map = L.map('map').setView([latitude, longitude], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+    markers.addTo(map);
+    pinnedMarkers.addTo(map);
+  } else {
+    map.setView([latitude, longitude], 13);
+  }
+
+  // Clear only temporary markers
+  markers.clearLayers();
+
+  // Always re-add your location
+  L.marker([latitude, longitude])
+    .bindPopup("<b>You are here</b>")
+    .addTo(markers);
+
+  // Update range circle
+  if (radiusCircle) map.removeLayer(radiusCircle);
+  radiusCircle = L.circle([latitude, longitude], {
+    radius: radiusKm * 1000,
+    color: "#3388ff",
+    fillColor: "#3388ff",
+    fillOpacity: 0.15
+  }).addTo(map);
+
+  // Fetch charging stations
+  const fetchRadius = 500;
+  fetch(`https://api.openchargemap.io/v3/poi/?output=json&latitude=${latitude}&longitude=${longitude}&distance=${fetchRadius}&distanceunit=KM&maxresults=500&key=${apiKey}`)
+    .then(res => res.json())
+    .then(data => {
+      stationDistanceMap.clear();
+      data.forEach(station => {
+        if (station.AddressInfo?.Latitude && station.AddressInfo?.Longitude) {
+          const dist = getDistanceFromLatLonInKm(latitude, longitude, station.AddressInfo.Latitude, station.AddressInfo.Longitude).toFixed(2);
+          stationDistanceMap.set(station.AddressInfo.Title, dist);
+
+          const iconUrl = dist <= radiusKm
+            ? "https://maps.gstatic.com/mapfiles/ms2/micons/green-dot.png"
+            : "https://maps.gstatic.com/mapfiles/ms2/micons/red-dot.png";
+
+          const markerIcon = L.icon({
+            iconUrl,
+            iconSize: [32, 32],
+            iconAnchor: [16, 32]
+          });
+
+          const marker = L.marker([station.AddressInfo.Latitude, station.AddressInfo.Longitude], { icon: markerIcon })
+            .bindPopup(`<b>${station.AddressInfo.Title}</b><br>${station.AddressInfo.AddressLine1 || ''}<br>Distance: ${dist} km<br><button onclick="pinStation('${station.AddressInfo.Title}', ${station.AddressInfo.Latitude}, ${station.AddressInfo.Longitude})">Pin</button>`);
+
+          marker.addTo(markers);
+        }
+      });
+
+      // Re-add pins from storage
+      loadPinnedStations();
+    })
+    .catch(err => console.error(err));
+}
+
+function pinStation(name, lat, lng) {
+  const pins = JSON.parse(localStorage.getItem("pinnedStations") || "[]");
+  pins.push({ name, lat, lng });
+  localStorage.setItem("pinnedStations", JSON.stringify(pins));
+  addPinToMap(name, lat, lng);
+}
+
+function addPinToMap(name, lat, lng) {
+  const pinIcon = L.icon({
+    iconUrl: "https://maps.gstatic.com/mapfiles/ms2/micons/blue-dot.png",
+    iconSize: [32, 32],
+    iconAnchor: [16, 32]
+  });
+  L.marker([lat, lng], { icon: pinIcon })
+    .bindPopup(`<b>${name}</b> (Pinned)`)
+    .addTo(pinnedMarkers);
+}
+
+function loadPinnedStations() {
+  const pins = JSON.parse(localStorage.getItem("pinnedStations") || "[]");
+  pinnedMarkers.clearLayers();
+  pins.forEach(pin => addPinToMap(pin.name, pin.lat, pin.lng));
+}
+
+
+function getDistanceFromLatLonInKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = deg2rad(lat2 - lat1);
+  const dLon = deg2rad(lon2 - lon1);
+  const a = Math.sin(dLat/2) ** 2 +
+            Math.cos(deg2rad(lat1)) * Math.cos(deg2rad(lat2)) *
+            Math.sin(dLon/2) ** 2;
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+}
+
+function deg2rad(deg) {
+  return deg * (Math.PI / 180);
+}
+
+function error(err) {
+  console.warn(`ERROR(${err.code}): ${err.message}`);
+}
+</script>
+</body>
+</html>
